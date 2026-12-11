@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D AI Space</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="bg-3d-canvas"></canvas>
+    <div class="floor-grid"></div>
+
+    <!-- ГЛАВНЫЙ 3D ЭКРАН -->
+    <div id="home-view" class="dashboard-3d">
+        <header class="card-3d header-card" data-tilt>
+            <div class="card-glare"></div>
+            <div class="top-bar">
+                <span class="tz-badge">Узбекистан • UTC+5</span>
+                <div class="ambient-player">
+                    <button id="sound-toggle" type="button" class="sound-btn">
+                        <span id="sound-icon">🔇</span>
+                        <span id="sound-label">Звук космоса</span>
+                    </button>
+                    <input id="sound-volume" type="range" min="0" max="1" step="0.05" value="0.3">
+                </div>
+            </div>
+
+            <div id="greeting" class="greeting">Добрый вечер!</div>
+            <div id="clock" class="clock">--:--:--</div>
+            <div id="date" class="date">Загрузка даты...</div>
+        </header>
+
+        <!-- Поиск и ИИ (открывается строго внутри 3D-окна) -->
+        <section class="card-3d search-card" data-tilt>
+            <div class="card-glare"></div>
+            <div class="engine-tabs" id="engine-tabs">
+                <button type="button" class="engine-btn active" data-engine="chatgpt">🤖 ChatGPT</button>
+                <button type="button" class="engine-btn" data-engine="gemini">✨ Gemini</button>
+                <button type="button" class="engine-btn" data-engine="perplexity">🧠 Perplexity</button>
+                <button type="button" class="engine-btn" data-engine="google">🔍 Google</button>
+            </div>
+
+            <form id="smart-search-form">
+                <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Напиши запрос для ChatGPT — откроется внутри окна..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" id="search-submit-btn">Открыть в окне</button>
+            </form>
+            <div id="search-hint" class="search-hint">Работает внутри окна приложения без Chrome</div>
+        </section>
+
+        <!-- Сетка карточек -->
+        <main class="grid-3">
+            <section class="card-3d links-card" data-tilt>
+                <div class="card-glare"></div>
+                <div class="card-head">
+                    <h2>Приложения внутри окна</h2>
+                </div>
+
+                <div class="links-grid">
+                    <button type="button" class="link-btn" data-url="https://chatgpt.com" data-title="ChatGPT AI">
+                        <span class="icon-box ai">AI</span>
+                        <span>ChatGPT</span>
+                    </button>
+
+                    <button type="button" class="link-btn" data-url="https://gemini.google.com/app" data-title="Gemini AI">
+                        <span class="icon-box gm">✦</span>
+                        <span>Gemini</span>
+                    </button>
+
+                    <button type="button" class="link-btn" data-url="https://www.youtube.com" data-title="YouTube">
+                        <span class="icon-box yt">▶</span>
+                        <span>YouTube</span>
+                    </button>
+
+                    <button type="button" class="link-btn" data-url="https://web.telegram.org/a/" data-title="Telegram">
+                        <span class="icon-box tg">✈</span>
+                        <span>Telegram</span>
+                    </button>
+
+                    <button type="button" class="link-btn" data-url="https://github.com" data-title="GitHub">
+                        <span class="icon-box gh">⌘</span>
+                        <span>GitHub</span>
+                    </button>
+
+                    <button type="button" class="link-btn" data-url="https://music.yandex.ru" data-title="Яндекс Музыка">
+                        <span class="icon-box ym">♪</span>
+                        <span>Яндекс Музыка</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="card-3d todo-card" data-tilt>
+                <div class="card-glare"></div>
+                <div class="card-head">
+                    <h2>Задачи на день</h2>
+                    <span id="todo-progress" class="status-pill">0 / 0</span>
+                </div>
+
+                <form id="todo-form" class="todo-input-row">
+                    <input id="todo-input" type="text" placeholder="Новая задача..." autocomplete="off">
+                    <button type="submit">+</button>
+                </form>
+
+                <ul id="todo-list" class="todo-list"></ul>
+            </section>
+
+            <section class="card-3d notes-card" data-tilt>
+                <div class="card-glare"></div>
+                <div class="card-head">
+                    <h2>Заметки</h2>
+                    <div class="notes-meta">
+                        <span id="save-status" class="status-pill">Сохранено ✓</span>
+                        <button id="clear-notes-btn" type="button" class="mini-btn">Очистить</button>
+                    </div>
+                </div>
+
+                <textarea
+                    id="notes-area"
+                    placeholder="Пиши сюда идеи, заметки или промпты..."
+                ></textarea>
+
+                <div class="notes-footer">
+                    <span id="char-count">0 символов</span>
+                    <span>Автосохранение</span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ВСТРОЕННОЕ 3D-ОКНО ПРИЛОЖЕНИЯ -->
+    <div id="app-viewport" class="app-viewport hidden">
+        <div class="viewport-topbar">
+            <div class="vp-left">
+                <button id="back-home-btn" type="button" class="vp-btn primary">← Главный экран</button>
+                <button id="vp-back-btn" type="button" class="vp-btn" title="Назад">◀</button>
+                <button id="vp-reload-btn" type="button" class="vp-btn" title="Обновить">↻</button>
+            </div>
+            <div id="vp-title" class="vp-title">3D Viewport</div>
+            <div class="vp-quick">
+                <button type="button" class="vp-chip" data-url="https://chatgpt.com" data-title="ChatGPT AI">ChatGPT</button>
+                <button type="button" class="vp-chip" data-url="https://gemini.google.com/app" data-title="Gemini AI">Gemini</button>
+                <button type="button" class="vp-chip" data-url="https://web.telegram.org/a/" data-title="Telegram">Telegram</button>
+                <button type="button" class="vp-chip" data-url="https://www.youtube.com" data-title="YouTube">YouTube</button>
+            </div>
+        </div>
+
+        <div class="webview-frame-3d">
+            <webview
+                id="inner-webview"
+                src="about:blank"
+                partition="persist:mainspace"
+                allowpopups
+            ></webview>
+
+            <div id="browser-only-notice" class="browser-only-notice">
+                <h3>Открыто в браузере вместо окна приложения</h3>
+                <p>Встроенное окно с ChatGPT, Gemini, Telegram и YouTube работает внутри твоего 3D-приложения после запуска через <code>npm start</code> в терминале VS Code.</p>
+                <button type="button" id="notice-back-btn" class="vp-btn primary">Вернуться на главный экран</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "3d-ai-space",
+  "version": "1.0.0",
+  "description": "3D AI Dashboard in Electron",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.4.11"
+  }
+}
